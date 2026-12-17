@@ -1,6 +1,6 @@
 # Autozygosity, rare variants and gene expression in Genes & Health
 
-Analysis code for the PhD thesis *[thesis title]* (Andrei Cristea, [university], 2026).
+Analysis code for the PhD thesis (Andrei Cristea, 2026).
 
 The analyses use data from **Genes & Health** (British Bangladeshi and British Pakistani
 volunteers) and the **Cardinal** single-cell study of blood immune cells. They
@@ -9,9 +9,6 @@ cover three parts of the thesis:
 - **Chapter II**: runs of homozygosity (ROH) and autozygosity (FROH), population structure, and enrichment of rare coding variants inside ROHs
 - **Chapter III**: effects of rare predicted loss-of-function (pLoF) and homozygous missense variants on cell-type gene expression, using single-variant and gene-burden models
 - **Chapter IV**: health-record phenotypes of carriers of variants in loss-of-function-intolerant genes, with replication in non-Cardinal participants
-
-Individual-level data can only be analysed inside the Genes & Health Trusted Research
-Environment (TRE). For this reason, the repository contains code only and no data or results.
 
 ## Repository layout
 
@@ -67,10 +64,6 @@ These inputs were produced in the TRE by steps that are not part of this reposit
 | `OUT_DIR/r2_model_inputs_lof.rds` | Pseudobulk expression per cell type and model inputs: `expr`, `donors`, `obs`, `covars`, `gene_carriers`, `roh_at`, `roh_ok` |
 | `OUT_DIR/r2_ehr_phenotypes_clean.rds` | Donor × phenotype matrix (0/1/NA) from the Genes & Health curated phenotypes, with sex |
 
-Not included in this repository:
-
-- The immune cell-count model of thesis section 2.3.6
-- ROH results from UK Biobank and Moli-sani (Figures 2.3.2-5 and 2.3.2-6), which collaborators provided
 
 ## Requirements
 
