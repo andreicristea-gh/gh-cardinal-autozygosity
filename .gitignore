@@ -1,0 +1,21 @@
+# never commit data or results
+results/
+*.rds
+*.csv
+*.tsv
+*.txt
+*.traw
+*.pgen
+*.pvar
+*.psam
+*.bed
+*.bim
+*.fam
+*.kin0
+*.log
+*.png
+*.pdf
+# R
+.Rhistory
+.RData
+.Rproj.user/
