@@ -1,9 +1,9 @@
 # =============================================================================
 # Candidate variants (pLI = 1) and EHR discovery in Cardinal carriers
 #
-# Thesis: Chapter IV, 4.2.2-4.2.3; Chapter III summary table (Table S.10)
+# Thesis: Chapter IV, 4.2.2-4.2.3; Chapter III summary
 #
-# 1. Significant single-variant results (main model) summarised per variant;
+# 1. Significant single-variant results summarised per variant;
 #    variants in genes with gnomAD pLI = 1 are the Chapter IV candidates.
 # 2. Carriers of the candidates among all Genes & Health exomes.
 # 3. Discovery: for each candidate with >= 2 Cardinal carriers with health
@@ -12,15 +12,15 @@
 #    tested against the other Cardinal donors (one-sided Fisher test).
 # 4. Selection-aware permutation null: B = 10,000 random donor groups of the
 #    same size go through the same selection; empirical P = (1 + #null <= p) / (B + 1).
-# 5. Summary of the revised Chapter III results (Supplementary Table S.10).
+# 5. Summary of the Chapter III results.
 #
 # Requires 08-10.
 # Inputs : cfg$gnomad_constraint, cfg$exome_pgen_54k,
 #          OUT_DIR/r2_ehr_phenotypes_clean.rds (Cardinal donors x phenotypes, 0/1/NA;
 #          prepared in the TRE, see README)
-# Outputs: OUT_DIR/r2_ch4_candidates_rowvariant.rds, r2_ch4_rowvariant_carriers_GH.rds,
+# Outputs: OUT_DIR/ch4_candidates.rds, ch4_carriers_GH.rds,
 #          r2_ehr_discovery_pairs.rds, r2_ehr_permutation_null_minp.rds,
-#          r2_1.10_old_vs_new.rds, r2_1.10_missense_convergent_direction.rds
+#          chapter3_summary.rds, missense_convergent_direction.rds
 # =============================================================================
 
 source("config.R")
@@ -30,8 +30,8 @@ suppressPackageStartupMessages({
 })
 
 source("R/utils.R")
-res_rowplof <- readRDS(file.path(OUT_DIR, "r2_lof_results_rowperplof_ROHcorrected.rds"))
-res_rowmis  <- readRDS(file.path(OUT_DIR, "r2_mis_results_rowpervariant_ROHcorrected.rds"))
+res_rowplof <- readRDS(file.path(OUT_DIR, "single_variant_pLoF.rds"))
+res_rowmis  <- readRDS(file.path(OUT_DIR, "single_variant_missense.rds"))
 lofc <- readRDS(file.path(OUT_DIR, "lof_roh_cardinal.rds"))
 misc <- readRDS(file.path(OUT_DIR, "missense_roh_cardinal.rds"))
 cp_clean <- readRDS(file.path(OUT_DIR, "r2_ehr_phenotypes_clean.rds"))
@@ -71,14 +71,14 @@ car_all <- rbindlist(lapply(seq_len(nrow(m)), function(i) {
              zygosity = fifelse(m[i, k] == 2 & isX & sex[k] == 1, "hemi", fifelse(m[i, k] == 2, "hom", "het")),
              cohort = fifelse(ids[k] %in% card_ids, "Cardinal", "non-Cardinal"))
 }))
-saveRDS(car_all, file.path(OUT_DIR, "r2_ch4_rowvariant_carriers_GH.rds"))
+saveRDS(car_all, file.path(OUT_DIR, "ch4_carriers_GH.rds"))
 rm(m, tr); gc()
 
 # counts and ">= 2 carriers" flag
 cc <- car_all[, .(n_carriers_GH = .N, n_hom_GH = sum(zygosity %in% c("hom", "hemi")),
                   n_carriers_Cardinal = sum(cohort == "Cardinal"), n_carriers_nonCardinal = sum(cohort == "non-Cardinal")), by = varID]
 c_rv <- c_rv %>% left_join(cc, by = "varID") %>% mutate(ge2_carriers = !is.na(n_carriers_GH) & n_carriers_GH >= 2)
-saveRDS(c_rv, file.path(OUT_DIR, "r2_ch4_candidates_rowvariant.rds"))
+saveRDS(c_rv, file.path(OUT_DIR, "ch4_candidates.rds"))
 
 print(c_rv %>% count(type, pLI1, ge2_carriers))
 print(c_rv %>% filter(pLI1) %>% arrange(type, min_adj_p) %>%
@@ -89,8 +89,8 @@ prio <- c("NUMA1", "DCTN1", "BRD8", "NCOR1", "MYCBP2", "PCNX1", "MIDEAS", "CUX1"
 print(c_rv %>% filter(SYMBOL %in% prio) %>% select(type, SYMBOL, varID, direction, pLI1, n_carriers_GH, top_cell_type, min_adj_p))
 
 # ---- 3. Discovery in Cardinal carriers with health records -----------------
-c_rv     <- as.data.table(readRDS(file.path(OUT_DIR, "r2_ch4_candidates_rowvariant.rds")))[pLI1 == TRUE]
-car_all  <- readRDS(file.path(OUT_DIR, "r2_ch4_rowvariant_carriers_GH.rds"))
+c_rv     <- as.data.table(readRDS(file.path(OUT_DIR, "ch4_candidates.rds")))[pLI1 == TRUE]
+car_all  <- readRDS(file.path(OUT_DIR, "ch4_carriers_GH.rds"))
 car_all  <- merge(car_all, c_rv[, .(varID, type, SYMBOL, Gene)], by = "varID")
 ph       <- setdiff(names(cp_clean), c("sampleID", "sex"))
 
@@ -171,10 +171,10 @@ cat("\n"); print(pairs[, .(pairs = .N, nominal = sum(p < 0.05), empirical = sum(
 print(pairs[order(p_emp)][1:20, .(type, SYMBOL, phenotype, n_group, n_car_affected,
                                   prev_noncar = round(prevalence_noncar, 3), p_show, p_emp_show, p_emp_BH = signif(p_emp_BH, 2))])
 
-# ---- 5. Revised Chapter III results vs. the original thesis run (Table S.10) ----
-L1 <- as.data.table(readRDS(file.path(OUT_DIR, "r2_lof_results_rowperplof_ROHcorrected.rds")))
-M1 <- as.data.table(readRDS(file.path(OUT_DIR, "r2_mis_results_rowpervariant_ROHcorrected.rds")))
-B1 <- as.data.table(readRDS(file.path(OUT_DIR, "r2_burden_results_new.rds")))
+# ---- 5. Summary of the Chapter III results ------------------------------------
+L1 <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_pLoF.rds")))
+M1 <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_missense.rds")))
+B1 <- as.data.table(readRDS(file.path(OUT_DIR, "burden_results.rds")))
 sym <- unique(rbind(L1[, .(Gene, SYMBOL)], M1[, .(Gene, SYMBOL)]), by = "Gene")
 B1 <- merge(B1, sym, by = "Gene", all.x = TRUE)
 B1[, class := fifelse(grepl("^pLoF", annotation), "pLoF", "missense")]
@@ -192,59 +192,36 @@ conv_same <- unique(merge(unique(sv), unique(bv), by = c("SYMBOL", "ct", "class"
 cat("Convergent (any cell type):", uniqueN(conv_any$SYMBOL), "| pLoF", conv_any[class == "pLoF", uniqueN(SYMBOL)], "missense", conv_any[class == "missense", uniqueN(SYMBOL)], "\n")
 cat("Convergent (same cell type):", uniqueN(conv_same$SYMBOL), "| pLoF", conv_same[class == "pLoF", uniqueN(SYMBOL)], "missense", conv_same[class == "missense", uniqueN(SYMBOL)], "\n")
 
-old29 <- c("RECQL","CPNE3","BLVRB","PARP4","LONRF2","DDX58","ACSL6","SLCO3A1","ELMO2","CD36","MYOF","PTTG3P","C7orf31",
-           "DDX60L","NLRX1","GBP4","BRPF3","TRAT1","MNDA","ERAP1","KLHDC7B","GIMAP8","PPBP","RAB27A","TXNDC5","LILRB4","TRIM58","HBM","GSTM5")
-for (nm in c("conv_any", "conv_same")) {
-  new <- unique(get(nm)$SYMBOL)
-  cat("\n", nm, "| kept:", paste(sort(intersect(old29, new)), collapse = ", "),
-      "\n  lost:", paste(sort(setdiff(old29, new)), collapse = ", "),
-      "\n  new:", paste(sort(setdiff(new, old29)), collapse = ", "), "\n")
-}
-
-# why lost genes dropped out (still significant in either analysis?)
-lost <- setdiff(old29, unique(conv_any$SYMBOL))
-print(data.table(gene = lost, single_variant_sig = lost %in% Ls$SYMBOL, burden_pLoF_sig = lost %in% Bs[class == "pLoF", SYMBOL],
-                 tested_single = lost %in% L1$SYMBOL, tested_burden = lost %in% B1$SYMBOL))
-
-# summary rows for the comparison table
+# summary rows
 rev <- data.table(
   metric = c("Significant pLoF variants", "Genes (pLoF)", "Significant pLoF variants in ROH", "Significant missense variants",
              "Genes (missense)", "Missense up / down (%)", "Significant burden gene-cell type pairs (pLoF)",
              "Significant burden gene-cell type pairs (missense)", "Top pLoF burden cell types"),
-  revised = c(uniqueN(Ls$varID), uniqueN(Ls$SYMBOL),
+  value = c(uniqueN(Ls$varID), uniqueN(Ls$SYMBOL),
               sprintf("%d (%.1f%%)", roh_v[in_roh == TRUE, .N], 100 * roh_v[, mean(in_roh)]),
               uniqueN(Ms$varID), uniqueN(Ms$SYMBOL),
               { d <- Ms[, .(up = mean(carrier_beta) > 0), by = varID]; sprintf("%.1f / %.1f", 100 * mean(d$up), 100 * mean(!d$up)) },
               nrow(unique(Bs[class == "pLoF", .(Gene, celltype)])), nrow(unique(Bs[class == "missense", .(Gene, celltype)])),
               paste(head(Bs[class == "pLoF", .(n = uniqueN(Gene)), by = celltype][order(-n)][, paste0(celltype, " ", n)], 4), collapse = "; ")))
 print(rev)
-saveRDS(list(summary = rev, conv_any = conv_any, conv_same = conv_same, old29 = old29), file.path(OUT_DIR, "r2_1.10_old_vs_new.rds"))
 
 # pLI = 1 (single-variant, significant)
-cand <- as.data.table(readRDS(file.path(OUT_DIR, "r2_ch4_candidates_rowvariant.rds")))
+cand <- as.data.table(readRDS(file.path(OUT_DIR, "ch4_candidates.rds")))
 p1 <- unique(cand[pLI == 1, .(varID, SYMBOL, type)])
 cat("pLI = 1 | pLoF variants:", p1[type == "pLoF", uniqueN(varID)], "genes:", p1[type == "pLoF", uniqueN(SYMBOL)],
     "| missense variants:", p1[type == "missense", uniqueN(varID)], "genes:", p1[type == "missense", uniqueN(SYMBOL)], "\n")
 roh_g <- Ls[SYMBOL %in% p1[type == "pLoF", SYMBOL], .(inside = any(roh_status == "in ROH"), outside = any(roh_status == "outside ROH")), by = SYMBOL]
 cat("pLI = 1 pLoF genes: only outside ROH", roh_g[outside & !inside, .N], "| any inside ROH", roh_g[inside == TRUE, .N], "\n")
-old54 <- c("ARID4A","BOD1L1","VPS13D","ZNF638","SMARCA2","PREP","ADD1","CNOT3","ATRN","KDM2B","FUS","HECTD1","HSP90AB1","ACIN1","USP10",
-           "GSK3A","ELF2","MDN1","BRD8","PRPF3","ZC3H13","ARFGEF2","HNRNPR","DIAPH1","MPRIP","VEZF1","NUMA1","USP8","MAPK8IP3","SCAF11",
-           "IQGAP1","ZFHX3","NCOR1","AFF3","RANBP2","ADAR","USP1","WDFY3","NSD1","DMXL1","PARP14","DDX23","RALGAPA1","SART1","LCORL",
-           "SUZ12","TRAK1","EWSR1","EP400","SIPA1L1","CARD11","MTOR","DCTN1","PRKDC")
-newp1 <- unique(p1[type == "pLoF", SYMBOL])
-cat("Old 54 pLI=1 genes kept:", length(intersect(old54, newp1)), "| lost:", length(setdiff(old54, newp1)), "| new:", length(setdiff(newp1, old54)), "\n")
-cat("Lost:", paste(sort(setdiff(old54, newp1)), collapse = ", "), "\n")
 
 rev <- rbind(rev, data.table(
   metric = c("pLI = 1 genes (pLoF)", "pLI = 1 pLoF variants", "pLI = 1 genes (missense, downregulating)", "Convergent genes (pLoF)"),
-  revised = c(p1[type == "pLoF", uniqueN(SYMBOL)], p1[type == "pLoF", uniqueN(varID)], p1[type == "missense", uniqueN(SYMBOL)],
+  value = c(p1[type == "pLoF", uniqueN(SYMBOL)], p1[type == "pLoF", uniqueN(varID)], p1[type == "missense", uniqueN(SYMBOL)],
               conv_any[class == "pLoF", uniqueN(SYMBOL)])))
-saveRDS(list(summary = rev, conv_any = conv_any, conv_same = conv_same, old29 = old29, old54 = old54, pli1 = p1),
-        file.path(OUT_DIR, "r2_1.10_old_vs_new.rds"))
+saveRDS(list(summary = rev, conv_any = conv_any, conv_same = conv_same, pli1 = p1), file.path(OUT_DIR, "chapter3_summary.rds"))
 
 mis_dir <- unique(merge(unique(sv[class == "missense", .(SYMBOL, dir)]), unique(bv[class == "missense", .(SYMBOL, dir)]),
                         by = c("SYMBOL", "dir")))
 mis_dir[, direction := fifelse(dir > 0, "up", "down")]
 print(mis_dir[, .(n = uniqueN(SYMBOL), genes = paste(sort(unique(SYMBOL)), collapse = ", ")), by = direction])
 cat("Genes with both directions (in different cell types):", mis_dir[, uniqueN(direction), by = SYMBOL][V1 > 1, .N], "\n")
-saveRDS(mis_dir, file.path(OUT_DIR, "r2_1.10_missense_convergent_direction.rds"))
+saveRDS(mis_dir, file.path(OUT_DIR, "missense_convergent_direction.rds"))

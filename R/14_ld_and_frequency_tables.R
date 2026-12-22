@@ -11,7 +11,7 @@
 # Requires 12_candidates_and_discovery.R.
 # Inputs : cfg$exome_pgen_54k (with VEP CSQ in the .pvar), cfg$imputed_pgen_51k,
 #          cfg$id_linkage, cfg$exome_population_pca_54k,
-#          OUT_DIR/r2_ch4_candidates_rowvariant.rds, r2_ch4_rowvariant_carriers_GH.rds,
+#          OUT_DIR/ch4_candidates.rds, ch4_carriers_GH.rds,
 #          r2_ehr_discovery_pairs.rds, lof_roh_cardinal.rds, missense_roh_cardinal.rds
 # Outputs: OUT_DIR/r2_LD_rare_vs_GWAS_leads.csv/.rds,
 #          r2_TableS5_freq_zygosity.csv, r2_freq_zygosity_all_tested_variants.csv,
@@ -127,7 +127,7 @@ cat("pLoF carriers with no array ROH data:", uniqueN(lof[roh_status == "not asse
 
 # ---- Table S.5: G&H vs gnomAD frequency and zygosity ------------------------
 ex   <- cfg$exome_pgen_54k
-cand <- as.data.table(readRDS(file.path(OUT_DIR, "r2_ch4_candidates_rowvariant.rds")))
+cand <- as.data.table(readRDS(file.path(OUT_DIR, "ch4_candidates.rds")))
 cand[, c("chr", "pos", "ref", "alt") := tstrsplit(varID, "_")]
 
 # G&H allele frequency (54k exomes)
@@ -154,7 +154,7 @@ gn <- rbindlist(lapply(rows, function(r) {
 gn[, (gcols) := lapply(.SD, function(v) suppressWarnings(as.numeric(v))), .SDcols = gcols]
 
 # zygosity by cohort
-z <- readRDS(file.path(OUT_DIR, "r2_ch4_rowvariant_carriers_GH.rds"))
+z <- readRDS(file.path(OUT_DIR, "ch4_carriers_GH.rds"))
 zy <- dcast(as.data.table(z)[, .N, by = .(varID, cohort, zygosity)], varID ~ cohort + zygosity, value.var = "N", fill = 0)
 
 s5 <- Reduce(function(a, b) merge(a, b, by = "varID", all.x = TRUE),

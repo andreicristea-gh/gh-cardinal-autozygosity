@@ -5,7 +5,6 @@
 #   Fig 4.3.1-2   carrier effect size across pLI categories (+ Table 4.3.1-1)
 #   Fig 4.3.2-1/2 forest plots: pLoF and homozygous missense in pLI-constrained genes
 #   Fig 4.3.2-3   MAF vs. carrier effect size by pLI category
-#   Table S.10    original vs. revised Chapter III results (CSV)
 #   Fig 4.3.3-A   EHR discovery vs. replication by tier (+ formatted table)
 #   Fig 4.3.3-B   REST pLoF and menorrhagia: relatedness sensitivity
 #   Fig 2.3.5     rare-variant genotypes in ROHs (+ Tables 2.3.5-1/2)
@@ -35,9 +34,9 @@ melt <- data.table::melt; dcast <- data.table::dcast
 # ---- Part C: constraint ---------------------------------------------------------
 pli_cut <- 0.999
 
-L1 <- as.data.table(readRDS(file.path(OUT_DIR, "r2_lof_results_rowperplof_ROHcorrected.rds")))
-M1 <- as.data.table(readRDS(file.path(OUT_DIR, "r2_mis_results_rowpervariant_ROHcorrected.rds")))
-B1 <- as.data.table(readRDS(file.path(OUT_DIR, "r2_burden_results_new.rds")))
+L1 <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_pLoF.rds")))
+M1 <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_missense.rds")))
+B1 <- as.data.table(readRDS(file.path(OUT_DIR, "burden_results.rds")))
 gp <- as.data.table(gnomad_min_pli)
 for (d in list(L1, M1, B1)) d[, pLI := gp$lof.pLI[match(Gene, gp$gene_id)]]
 pli_cat <- function(p) factor(fcase(p < 0.4, "<0.4", p < 0.7, "0.4-0.7", p < pli_cut, "0.7-<0.999", p >= pli_cut, "\u22650.999"),
@@ -234,30 +233,6 @@ wrapt <- function(x, n) paste(strwrap(x, n), collapse = "\n")
 pfmt <- function(p) fifelse(is.na(p), NA_character_, fifelse(p < 0.001, "P < 0.001", sprintf("%.3f", p)))
 ann <- function(p, title = NULL, caption = NULL, n = 115) patchwork::plot_annotation(title = title, caption = if (!is.null(caption)) wrapt(caption, n),
                                                                                      theme = theme(plot.title = element_text(face = "bold", size = 10), plot.caption = element_text(colour = col_txt2, size = 7, hjust = 0)))
-
-# =====================================================================
-# Table 1.10  original vs revised
-# =====================================================================
-s110 <- readRDS(file.path(OUT_DIR, "r2_1.10_old_vs_new.rds"))
-rv <- setNames(as.character(s110$summary$revised), s110$summary$metric)
-t110 <- data.table(
-  Result = c("Significant pLoF variants (genes)", "Significant pLoF variants with a carrier in ROH",
-             "Significant missense variants (genes)", "Missense: increased / decreased expression (%)",
-             "Significant pLoF burden gene-cell type pairs", "Significant missense burden gene-cell type pairs",
-             "Cell types with most pLoF burden genes",
-             "pLoF-associated genes with pLI = 1", "Convergent genes, pLoF", "Original convergent genes retained",
-             "Convergent genes, missense"),
-  Original = c("1,736 (1,386)", "247 (14.2%)", "2,599 (2,026)", "47.6 / 52.4", "not reported", "not reported",
-               "CD14+ and CD16+ monocytes 17 each; CD8 EMRA and CD16 NK 11 each", "54", "29", "-", "not defined"),
-  Revised = c(sprintf("%s (%s)", comma(as.numeric(rv["Significant pLoF variants"])), comma(as.numeric(rv["Genes (pLoF)"]))),
-              rv["Significant pLoF variants in ROH"],
-              sprintf("%s (%s)", comma(as.numeric(rv["Significant missense variants"])), comma(as.numeric(rv["Genes (missense)"]))),
-              rv["Missense up / down (%)"], rv["Significant burden gene-cell type pairs (pLoF)"],
-              rv["Significant burden gene-cell type pairs (missense)"], rv["Top pLoF burden cell types"],
-              rv["pLI = 1 genes (pLoF)"], rv["Convergent genes (pLoF)"],
-              sprintf("%d of 29", length(intersect(s110$old29, c(s110$conv_any[class == "pLoF", SYMBOL], "DDX58"[("RIGI" %in% s110$conv_any$SYMBOL)])))),
-              as.character(s110$conv_any[class == "missense", uniqueN(SYMBOL)])))
-print(t110); fwrite(t110, file.path(figdir, "Table_1.10_original_vs_revised.csv"))
 
 # =====================================================================
 # EHR: discovery vs replication, tiers

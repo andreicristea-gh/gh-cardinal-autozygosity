@@ -37,8 +37,8 @@ cat("ggrepel:", has_repel, "| patchwork:", has_patch, "\n")
 thr    <- 0.05 / 18                      # BH-adjusted threshold used throughout
 pli_cut <- 0.999                         # pLI-constrained (Chapter IV rule)
 
-L1  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_lof_results_rowperplof_ROHcorrected.rds")))
-M1  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_mis_results_rowpervariant_ROHcorrected.rds")))
+L1  <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_pLoF.rds")))
+M1  <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_missense.rds")))
 lof <- as.data.table(readRDS(file.path(OUT_DIR, "lof_roh_cardinal.rds")))
 gp  <- as.data.table(gnomad_min_pli)
 L1[, pLI := gp$lof.pLI[match(Gene, gp$gene_id)]]
@@ -198,8 +198,8 @@ sv(p4, "Fig_3.3.1-4_pLoF_heatmap_top25", h = 15, w = 24)
 sv(p5, "Fig_3.3.2-1_missense_volcano", h = 14, w = 18)
 
 # ---- Fig 3.3.1-2: denominators = all called variants -------------------------
-L1  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_lof_results_rowperplof_ROHcorrected.rds")))
-M1  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_mis_results_rowpervariant_ROHcorrected.rds")))
+L1  <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_pLoF.rds")))
+M1  <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_missense.rds")))
 lof <- as.data.table(readRDS(file.path(OUT_DIR, "lof_roh_cardinal.rds")))
 al  <- as.data.table(all_lof_variants)[, .(varID, LoF = toupper(LoF))]; al <- unique(al, by = "varID")
 ms  <- as.data.table(missense)
@@ -265,9 +265,9 @@ ggsave(file.path(figdir, "Fig_3.3.1-2_pLoF_LOFTEE_by_ROH.png"), p2, width = 19, 
 melt <- data.table::melt; dcast <- data.table::dcast
 thr    <- 0.05 / 18
 
-B1  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_burden_results_new.rds")))
-L1  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_lof_results_rowperplof_ROHcorrected.rds")))
-M1  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_mis_results_rowpervariant_ROHcorrected.rds")))
+B1  <- as.data.table(readRDS(file.path(OUT_DIR, "burden_results.rds")))
+L1  <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_pLoF.rds")))
+M1  <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_missense.rds")))
 lof <- as.data.table(readRDS(file.path(OUT_DIR, "lof_roh_cardinal.rds")))
 mis <- as.data.table(readRDS(file.path(OUT_DIR, "missense_roh_cardinal.rds")))
 gp  <- as.data.table(gnomad_min_pli)

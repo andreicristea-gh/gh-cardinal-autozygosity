@@ -14,7 +14,7 @@
 #
 # Requires 12_candidates_and_discovery.R.
 # Inputs : OUT_DIR/r2_ehr_phenotypes_clean.rds, r2_ehr_discovery_pairs.rds,
-#          r2_ch4_rowvariant_carriers_GH.rds, r2_ch4_candidates_rowvariant.rds,
+#          ch4_carriers_GH.rds, ch4_candidates.rds,
 #          lof_roh_cardinal.rds, missense_roh_cardinal.rds;
 #          cfg$id_linkage, cfg$array_covariates_51k, cfg$consortium_roh_donors,
 #          cfg$exome_population_pca_54k, cfg$imputed_pgen_51k, cfg$exome_pgen_54k
@@ -36,7 +36,7 @@ strip    <- function(x) sub("^GNH-", "", as.character(x))
 
 cp_clean <- readRDS(file.path(OUT_DIR, "r2_ehr_phenotypes_clean.rds"))
 pairs    <- readRDS(file.path(OUT_DIR, "r2_ehr_discovery_pairs.rds"))
-car_all  <- readRDS(file.path(OUT_DIR, "r2_ch4_rowvariant_carriers_GH.rds"))
+car_all  <- readRDS(file.path(OUT_DIR, "ch4_carriers_GH.rds"))
 lofc     <- readRDS(file.path(OUT_DIR, "lof_roh_cardinal.rds"))
 misc     <- readRDS(file.path(OUT_DIR, "missense_roh_cardinal.rds"))
 ml  <- fread(cfg$id_linkage)
@@ -160,18 +160,15 @@ saveRDS(repl, file.path(OUT_DIR, "r2_ehr_replication.rds"))
 fwrite(tab, file.path(OUT_DIR, "r2_ehr_three_tier_table.csv"))
 
 # ---- 5. REST chr4:56910629 G>T: expression, carriers, health records ------------
-rv_l <- as.data.table(readRDS(file.path(OUT_DIR, "r2_lof_results_rowperplof_ROHcorrected.rds")))
-pd_l <- as.data.table(readRDS(file.path(OUT_DIR, "r2_lof_results_new.rds")))
-car  <- as.data.table(readRDS(file.path(OUT_DIR, "r2_ch4_rowvariant_carriers_GH.rds")))
+rv_l <- as.data.table(readRDS(file.path(OUT_DIR, "single_variant_pLoF.rds")))
+car  <- as.data.table(readRDS(file.path(OUT_DIR, "ch4_carriers_GH.rds")))
 v    <- "chr4_56910629_G_T"
 
-# 1. Expression effect in Cardinal carriers (main + sensitivity)
+# 1. Expression effect in Cardinal carriers
 fmtp <- function(p) fifelse(p < 0.001, "P < 0.001", sprintf("%.3f", p))
-cat("== Expression: main model ==\n")
+cat("== Expression: single-variant model ==\n")
 print(rv_l[varID == v, .(cell_type, zygosity, roh_status, beta = round(carrier_beta, 3), p = fmtp(carrier_p_value),
                          adj_p = fmtp(adj_p_value), significant)][order(-significant, adj_p)])
-cat("== Expression: per-donor sensitivity ==\n")
-print(pd_l[varID == v & (significant | carrier_p_value < 0.05), .(cell_type, beta = round(carrier_beta, 3), p = fmtp(carrier_p_value), significant)])
 
 # 2. Carriers across G&H: zygosity and cohort
 cat("== Carriers in G&H ==\n"); print(car[varID == v, .N, by = .(cohort, zygosity)])
@@ -196,7 +193,7 @@ print(nc[!sampleID %in% car[varID == v, sampleID], .(women = .N, prevalence_pct 
 
 # ---- 6. REST: relatedness of the carriers (KING, imputed array data) -----------
 imp <- cfg$imputed_pgen_51k
-car <- as.data.table(readRDS(file.path(OUT_DIR, "r2_ch4_rowvariant_carriers_GH.rds")))[varID == "chr4_56910629_G_T"]
+car <- as.data.table(readRDS(file.path(OUT_DIR, "ch4_carriers_GH.rds")))[varID == "chr4_56910629_G_T"]
 ml  <- fread(cfg$id_linkage)
 setnames(ml, c("51170GSA-TOPMedr3_Jan2024release", "55273exomes_release_2024-OCT-08"), c("array_id", "exome_id"))
 ml  <- ml[!is.na(array_id) & array_id != "", .(exome_id = sub("^GNH-", "", exome_id), array_id)]
@@ -296,9 +293,9 @@ saveRDS(list(orig = r_orig, seed1 = r_s1, affected_by_family = aff, draws = draw
 
 # ---- 8. NUMA1: carriers, health records and annotation --------------------------
 pca <- fread(cfg$exome_population_pca_54k, select = c("BroadInstituteID", "PCAexome_assigned_population"))
-cand  <- readRDS(file.path(OUT_DIR, "r2_ch4_candidates_rowvariant.rds"))
+cand  <- readRDS(file.path(OUT_DIR, "ch4_candidates.rds"))
 v_nu  <- unique(cand$varID[apply(cand, 1, function(r) any(r == "NUMA1", na.rm = TRUE))]); print(v_nu)
-nu    <- readRDS(file.path(OUT_DIR, "r2_ch4_rowvariant_carriers_GH.rds"))[varID %in% v_nu]
+nu    <- readRDS(file.path(OUT_DIR, "ch4_carriers_GH.rds"))[varID %in% v_nu]
 nu[, pop := pca$PCAexome_assigned_population[match(sub("^GNH-", "", sampleID), sub("^GNH-", "", pca$BroadInstituteID))]]
 cat("Unique carriers:", uniqueN(nu$sampleID), "\n")
 print(nu[, .N, by = .(varID, zygosity)]); print(nu[, .N, by = cohort]); print(nu[, .N, by = pop])

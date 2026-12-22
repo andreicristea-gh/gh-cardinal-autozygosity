@@ -156,7 +156,7 @@ add_roh <- function(df) {
   hits <- df %>% select(row_id, array_id, chr, POS) %>%
     inner_join(seg, by = c("array_id", "chr"), relationship = "many-to-many") %>%
     filter(POS >= start, POS <= end) %>% distinct(row_id)
-  df %>% mutate(in_roh_new = case_when(chr == "X" ~ NA,
+  df %>% mutate(carrier_in_roh = case_when(chr == "X" ~ NA,
                                        !array_id %in% indiv$IID ~ NA,
                                        row_id %in% hits$row_id ~ TRUE,
                                        TRUE ~ FALSE))
@@ -166,7 +166,7 @@ lof_final <- add_roh(lof_final)
 
 cat("Exome IDs mapping to >1 array ID:", sum(duplicated(id_map$sampleID)), "\n")
 cat("pLoF rows:", nrow(lof_final), "\n")
-print(table(lof_final$zygosity, lof_final$in_roh_new, useNA = "ifany"))
+print(table(lof_final$zygosity, lof_final$carrier_in_roh, useNA = "ifany"))
 
 # homozygous missense: Cardinal donors only
 mis_final <- missense %>%
@@ -179,8 +179,8 @@ cat("Missense rows (Cardinal):", nrow(mis_final), " donors:", n_distinct(mis_fin
 psam <- fread(paste0(cfg$exome_pgen_54k, ".psam")) %>% transmute(sampleID = sub("^GNH-", "", IID), sex_wes = SEX)
 
 label_roh <- function(df) df %>% mutate(roh_status = case_when(
-  in_roh_new %in% TRUE  ~ "in ROH",
-  in_roh_new %in% FALSE ~ "outside ROH",
+  carrier_in_roh %in% TRUE  ~ "in ROH",
+  carrier_in_roh %in% FALSE ~ "outside ROH",
   chr == "X"            ~ "not assessable: chrX",
   TRUE                  ~ "not assessable: no array ROH data"))
 

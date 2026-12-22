@@ -27,11 +27,11 @@ R/01-16_*.R       analysis scripts, numbered in run order
 | `05_variant_tables.R` | Builds the pLoF and homozygous missense tables for Cardinal donors: genotypes, zygosity, and ROH status of each carrier | 3.2.1–3.2.2 |
 | `06_reference_ancestry.R` | Compares genetic ancestry with self-report, projects donors onto 1000 Genomes and HGDP, and relates Pakistani reference groups to FROH | 2.2.2, 2.3.5, Fig S.6 |
 | `07_rare_variant_enrichment.R` | Tests whether rare coding variants fall inside the carrier's own ROHs more often than expected (callable target) | 2.2.6, 2.3.6 |
-| `08_single_variant_models.R` | Fits the single-variant expression models: the main row-per-observation model and the per-donor sensitivity model | 3.2.3, 3.3.1–3.3.2 |
+| `08_single_variant_models.R` | Fits the single-variant expression models | 3.2.3, 3.3.1–3.3.2 |
 | `09_burden_models.R` | Fits the gene-level burden models, plus a sensitivity analysis adjusting for genetic ancestry | 3.2.4, 3.3.3 |
 | `10_calibration_and_convergence.R` | Checks genomic inflation by MAF and carrier count, compares het vs hom effects, and finds convergent genes | 3.3.1–3.3.4, Fig S.4 |
 | `11_ehr_overview.R` | Gives an overview of the health-record phenotypes | 4.2.1, Fig S.1 |
-| `12_candidates_and_discovery.R` | Selects pLI = 1 candidates, counts carriers in all of Genes & Health, runs the discovery tests and the permutation null, and compiles the summary of revised results | 4.2.2–4.2.3, S.10 |
+| `12_candidates_and_discovery.R` | Selects pLI = 1 candidates, counts carriers in all of Genes & Health, runs the discovery tests and the permutation null, and summarises the Chapter III results | 4.2.2–4.2.3 |
 | `13_replication.R` | Runs Firth replication in non-Cardinal participants and assigns the three tiers. Follow-up of REST (relatedness) and NUMA1 | 4.2.4–4.3.3 |
 | `14_ld_and_frequency_tables.R` | Computes LD with GWAS lead variants, frequencies vs gnomAD, and zygosity and ROH status of carriers | 4.3.4, S.5, S.6 |
 | `15_figures_chapter3.R` | Chapter III figures and tables | 3.3 |

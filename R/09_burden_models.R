@@ -20,7 +20,7 @@
 # Inputs : OUT_DIR/r2_model_inputs_lof.rds (see 08_single_variant_models.R),
 #          OUT_DIR/lof_roh_cardinal.rds, OUT_DIR/missense_roh_cardinal.rds,
 #          cfg$missense_homs_55k, cfg$lof_genotypes_54k, cfg$exome_population_pca_54k
-# Outputs: OUT_DIR/r2_burden_results_new.rds (main results),
+# Outputs: OUT_DIR/burden_results.rds (main results),
 #          OUT_DIR/r2_burden_results_eth_sensitivity.rds, r2_burden_main_vs_eth.rds,
 #          per-cell-type checkpoints OUT_DIR/r2_burden*_<celltype>.rds
 # =============================================================================
@@ -64,7 +64,7 @@ L[, `:=`(allele_count = fifelse(zygosity %in% c("hom", "hemi"), 2, 1), w_maf = d
 # ---- Missense observations (all hom/hemi -> 2) ----
 M <- as.data.table(mis); if ("unique_id" %in% names(M)) M[, unique_id := NULL]
 M <- merge(M[MAF < 0.01 & !is.na(Gene) & Gene != ""], D[, .(sampleID = exome_id, unique_id)], by = "sampleID")
-ref <- if (exists("missense")) as.data.table(missense)[MAF < 0.01] else M   # global rescale, as original
+ref <- if (exists("missense")) as.data.table(missense)[MAF < 0.01] else M   # global rescale
 cr <- range(paren_num(ref$CADD_PHRED), na.rm = TRUE); ar <- range(as.numeric(ref$AlphaMissense_rankscore), na.rm = TRUE)
 M[, `:=`(allele_count = 2, w_maf = dbeta(MAF, 1, 25),
          CADD_w = (paren_num(CADD_PHRED) - cr[1]) / diff(cr),
@@ -132,7 +132,7 @@ for (k in seq_along(cts)) {
 bur <- rbindlist(res)
 bur[, FDR := p.adjust(p, "BH"), by = .(celltype, annotation)]
 bur[, significant := !is.na(FDR) & FDR < 0.05]
-saveRDS(bur, file.path(OUT_DIR, "r2_burden_results_new.rds"))
+saveRDS(bur, file.path(OUT_DIR, "burden_results.rds"))
 
 cat("\nCheck vs lm (should be equal):", bur[!is.na(p_check), c(p, p_check)], "\n")
 cat("Tests:", nrow(bur), "| significant:", sum(bur$significant), "| genes:", uniqueN(bur[significant == TRUE, Gene]), "\n")
@@ -166,7 +166,7 @@ for (k in seq_along(cts)) {
     Mc[, maf_bin := get_maf_bin(MAF)]
     
     anns <- list()
-    # pLoF BayesDel (rescaled within this cell type, as original)
+    # pLoF BayesDel (rescaled within this cell type)
     d <- Lc[!is.na(suppressWarnings(as.numeric(BayesDel)))]
     if (nrow(d)) anns[["pLoF_BayesDel"]] <- A(d, d$w_maf * rescale01(as.numeric(d$BayesDel)))
     
@@ -197,7 +197,7 @@ ext <- rbindlist(ext)
 bur <- rbindlist(list(bur[, !c("FDR", "significant")], ext), fill = TRUE)
 bur[, FDR := p.adjust(p, "BH"), by = .(celltype, annotation)]
 bur[, significant := !is.na(FDR) & FDR < 0.05]
-saveRDS(bur, file.path(OUT_DIR, "r2_burden_results_new.rds"))
+saveRDS(bur, file.path(OUT_DIR, "burden_results.rds"))
 
 # ---- Sensitivity: genetically assigned ethnicity added as covariate ----
 pca <- fread(cfg$exome_population_pca_54k,
@@ -247,7 +247,7 @@ bur_eth[, significant := !is.na(FDR) & FDR < 0.05]
 saveRDS(bur_eth, file.path(OUT_DIR, "r2_burden_results_eth_sensitivity.rds"))
 
 # ---- compare with the main burden results ----
-bur <- readRDS(file.path(OUT_DIR, "r2_burden_results_new.rds"))
+bur <- readRDS(file.path(OUT_DIR, "burden_results.rds"))
 cmp <- merge(bur[, .(Gene, celltype, annotation, beta_main = beta, p_main = p, sig_main = significant, N_main = N)],
              bur_eth[, .(Gene, celltype, annotation, beta_eth = beta, p_eth = p, sig_eth = significant, N_eth = N)],
              by = c("Gene", "celltype", "annotation"))
