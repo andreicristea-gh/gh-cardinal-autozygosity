@@ -15,7 +15,7 @@ cover three parts of the thesis:
 ```
 config.R          all file paths (the only file to edit)
 R/utils.R         shared helper (gnomAD pLI per gene)
-R/01-16_*.R       analysis scripts, numbered in run order
+R/01-17_*.R       analysis scripts, numbered in run order
 ```
 
 | Script | What it does | Thesis |
@@ -26,7 +26,7 @@ R/01-16_*.R       analysis scripts, numbered in run order
 | `04_population_structure.R` | Relates FROH and PHET to the genome-wide PCs. Sensitivity analysis excluding ethnicity-discordant donors | 2.3.5, S.2 |
 | `05_variant_tables.R` | Builds the pLoF and homozygous missense tables for Cardinal donors: genotypes, zygosity, and ROH status of each carrier | 3.2.1–3.2.2 |
 | `06_reference_ancestry.R` | Compares genetic ancestry with self-report, projects donors onto 1000 Genomes and HGDP, and relates Pakistani reference groups to FROH | 2.2.2, 2.3.5, Fig S.6 |
-| `07_rare_variant_enrichment.R` | Tests whether rare coding variants fall inside the carrier's own ROHs more often than expected (callable target) | 2.2.6, 2.3.6 |
+| `07_rare_variant_enrichment.R` | Tests whether rare coding variants fall inside the carrier's own ROHs more often than expected (callable target) | 2.2.6, 2.3.5 |
 | `08_single_variant_models.R` | Fits the single-variant expression models | 3.2.3, 3.3.1–3.3.2 |
 | `09_burden_models.R` | Fits the gene-level burden models, plus a sensitivity analysis adjusting for genetic ancestry | 3.2.4, 3.3.3 |
 | `10_calibration_and_convergence.R` | Checks genomic inflation by MAF and carrier count, compares het vs hom effects, and finds convergent genes | 3.3.1–3.3.4, Fig S.4 |
@@ -36,6 +36,7 @@ R/01-16_*.R       analysis scripts, numbered in run order
 | `14_ld_and_frequency_tables.R` | Computes LD with GWAS lead variants, frequencies vs gnomAD, and zygosity and ROH status of carriers | 4.3.4, S.5, S.6 |
 | `15_figures_chapter3.R` | Chapter III figures and tables | 3.3 |
 | `16_figures_chapter4_and_2.R` | Chapter IV figures and tables, plus the Chapter II enrichment figure | 4.2–4.3, 2.3.5 |
+| `17_froh_cell_counts.R` | Regresses absolute immune-cell counts on FROH, in all donors and by ethnicity | 2.2.5, 2.3.6 |
 
 Each script lists its inputs and outputs in its header. Intermediate results are written to
 `OUT_DIR` as `.rds` / `.csv` files and figures to `FIG_DIR` (both set in `config.R`).
@@ -48,7 +49,7 @@ Scripts 08 and 09 save a checkpoint per cell type, so they can be restarted.
    ```
    Rscript R/01_donor_table.R
    ```
-   Scripts 01–04 depend only on the ROH and array files. Scripts 05 onwards depend on the
+   Scripts 01–04 depend only on the ROH and array files, and script 17 only on script 01. Scripts 05 onwards depend on the
    outputs of the earlier scripts, as listed in each header.
 
 ### Inputs prepared in the TRE (code not included)
@@ -62,6 +63,7 @@ These inputs were produced in the TRE by steps that are not part of this reposit
 | `cfg$lof_produced_genotypes` | pLoF genotypes called in-house with plink2 |
 | `OUT_DIR/r2_rare_coding.tsv`, `OUT_DIR/r2_lowMQ_sites.tsv` | Rare coding variants of the analysed genes and low-mapping-quality sites, extracted from the INFO fields of the 54k exome `.pvar` |
 | `OUT_DIR/r2_model_inputs_lof.rds` | Pseudobulk expression per cell type and model inputs: `expr`, `donors`, `obs`, `covars`, `gene_carriers`, `roh_at`, `roh_ok` |
+| `cfg$cell_counts` | Absolute cell counts per donor and cell type (Sysmex counts x 10x cell-type proportions), computed by Daniela Zanotti (Soranzo laboratory, Human Technopole) |
 | `OUT_DIR/r2_ehr_phenotypes_clean.rds` | Donor × phenotype matrix (0/1/NA) from the Genes & Health curated phenotypes, with sex |
 
 

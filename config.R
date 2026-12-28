@@ -64,6 +64,7 @@ cfg <- list(
 
   # ---- Cardinal -----------------------------------------------------------
   cardinal_master_table  = file.path(CARDINAL, "v1_master_table.tsv"),
+  cell_counts            = file.path(CARDINAL, "absolute_cell_counts.tsv"),   # donor, cell type, absolute count
 
   # ---- External references ---------------------------------------------------
   gnomad_constraint      = file.path(WORK, "reference/gnomad.v4.1.constraint_metrics.tsv"),
